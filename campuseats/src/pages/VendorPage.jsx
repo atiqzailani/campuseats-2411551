@@ -1,99 +1,37 @@
-import { useParams, useSearchParams } from "react-router";
-import { useVendors } from "../hooks/useVendors";
+import { Link, useParams } from "react-router";
+import { useVendor } from "../hooks/useVendor.js";
 import MenuList from "../components/MenuList.jsx";
+import { Loading, ErrorMessage } from "../components/Status.jsx";
 
-export function VendorPage() {
+function VendorPage() {
   const { id } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { vendors, loading, error } = useVendors();
+  const { vendor, menu, loading, error } = useVendor(id);
 
-  // Read ?cat=... from the URL (defaults to "All" if none is selected)
-  const selectedCat = searchParams.get("cat") || "All";
-
-  if (loading) return <p className="muted">Loading vendor...</p>;
-
-  if (error) {
+  if (loading) return <Loading />;
+  if (error)
     return (
-      <div className="card error">
-        <p className="field-error">Error: {error}</p>
-      </div>
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
     );
-  }
-
-  const vendor = vendors.find((v) => String(v.id) === String(id));
-
-  if (!vendor) {
+  if (!vendor)
     return (
-      <div className="card">
-        <h2>Vendor not found</h2>
-        <p className="muted">The vendor you are looking for does not exist.</p>
-      </div>
+      <p>
+        Vendor not found. <Link to="/">Back to vendors</Link>
+      </p>
     );
-  }
 
-  // Extract unique categories from this vendor's menu items
-  const categories = [
-    "All",
-    ...new Set(vendor.menu?.map((item) => item.category).filter(Boolean)),
-  ];
-
-  // Filter items based on the active category from the query parameter
-  const displayedItems =
-    selectedCat === "All"
-      ? vendor.menu
-      : vendor.menu?.filter((item) => item.category === selectedCat);
-
-  // Sync category selection with the URL query parameter (?cat=...)
-  function handleSelectCategory(cat) {
-    if (cat === "All") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ cat });
-    }
-  }
+  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }));
 
   return (
-    <div>
-      <section>
-        <h2 className="section-title">{vendor.name}</h2>
-        <p className="muted">{vendor.location}</p>
-
-        {/* Category filter pills */}
-        {categories.length > 1 && (
-          <div
-            style={{
-              display: "flex",
-              gap: "0.5rem",
-              margin: "1rem 0",
-              flexWrap: "wrap",
-            }}
-          >
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => handleSelectCategory(cat)}
-                className={`tag ${selectedCat === cat ? "active" : ""}`}
-                style={{
-                  cursor: "pointer",
-                  border: "none",
-                  padding: "0.35rem 0.85rem",
-                  background:
-                    selectedCat === cat ? "var(--green)" : "var(--green-light)",
-                  color: selectedCat === cat ? "#fff" : "var(--green)",
-                  fontWeight: 600,
-                  fontSize: "0.85rem",
-                }}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <MenuList items={displayedItems} />
-      </section>
-    </div>
+    <section>
+      <p>
+        <Link to="/">← All vendors</Link>
+      </p>
+      <h2 className="section-title">{vendor.name}</h2>
+      <p className="muted">
+        {vendor.location} · {vendor.openHours}
+      </p>
+      <MenuList items={items} />
+    </section>
   );
 }
 

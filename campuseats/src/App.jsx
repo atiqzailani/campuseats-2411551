@@ -2,14 +2,15 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import { CartProvider } from "./context/CartProvider.jsx";
 import Layout from "./components/Layout.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import { VendorPage } from "./pages/VendorPage.jsx";
-import { CartPage } from "./pages/CartPage.jsx";
-import { OrdersPage } from "./pages/OrdersPage.jsx";
+import VendorPage from "./pages/VendorPage.jsx";
+import CartPage from "./pages/CartPage.jsx";
+import OrdersPage from "./pages/OrdersPage.jsx";
 import { NotFoundPage } from "./pages/NotFoundPage.jsx";
 import { AuthProvider } from "./context/AuthProvider.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import SeedPage from "./pages/SeedPage.jsx"; // check if your file is SeedPage.jsx or SeedPages.jsx
 
 function App() {
   return (
@@ -22,6 +23,9 @@ function App() {
               <Route path="vendor/:id" element={<VendorPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              {import.meta.env.DEV && (
+                <Route path="seed" element={<SeedPage />} />
+              )}
               {/* Everything inside ProtectedRoute needs a signed-in user */}
               <Route element={<ProtectedRoute />}>
                 <Route path="cart" element={<CartPage />} />
