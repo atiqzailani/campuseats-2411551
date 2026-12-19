@@ -1,11 +1,27 @@
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
+import { useAuth } from "../hooks/useAuth.js";
+import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 
-function VendorPage() {
+const CATEGORIES = ["All", "Rice", "Drinks", "Noodles"];
+
+export function VendorPage() {
   const { id } = useParams();
-  const { vendor, menu, loading, error } = useVendor(id);
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Week 4/5: URL ?cat= + per-user saved category in localStorage
+  const urlCategory = searchParams.get("cat");
+  const [savedCategory, setSavedCategory] = useLocalStorage(
+    user ? `ce-category-${user.uid}` : "ce-category-guest",
+    "All",
+  );
+  const selectedCategory = urlCategory || (user ? savedCategory : "All");
+
+  // Week 6: Pass selectedCategory so Firestore runs where('category', '==', selectedCategory)
+  const { vendor, menu, loading, error } = useVendor(id, selectedCategory);
 
   if (loading) return <Loading />;
   if (error)
@@ -19,8 +35,23 @@ function VendorPage() {
       </p>
     );
 
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }));
+  function handleSelectCategory(cat) {
+    if (user) {
+      setSavedCategory(cat);
+    }
+    if (cat === "All") {
+      searchParams.delete("cat");
+      setSearchParams(searchParams);
+    } else {
+      setSearchParams({ cat });
+    }
+  }
 
+  const items = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }));
   return (
     <section>
       <p>
@@ -30,6 +61,28 @@ function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
+
+      <div
+        className="category-bar"
+        style={{
+          display: "flex",
+          gap: "0.5rem",
+          margin: "1rem 0",
+          flexWrap: "wrap",
+        }}
+      >
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            className={selectedCategory === cat ? "btn" : "btn btn-outline"}
+            onClick={() => handleSelectCategory(cat)}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
       <MenuList items={items} />
     </section>
   );

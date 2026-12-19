@@ -30,13 +30,17 @@ function VendorList({ user, vendors }) {
   const category = user ? savedCategory : guestCategory;
   const setCategory = user ? setSavedCategory : setGuestCategory;
 
-  const categories = ["All", ...new Set(vendors.map((v) => v.category))];
+  const categories = [
+    "All",
+    ...new Set(vendors.map((v) => v.category || "General")),
+  ];
+
+  const activeCategory = categories.includes(category) ? category : "All";
 
   const shownVendors =
-    category === "All"
+    activeCategory === "All"
       ? vendors
-      : vendors.filter((v) => v.category === category);
-
+      : vendors.filter((v) => (v.category || "General") === activeCategory);
   return (
     <div>
       <h2 className="section-title">Campus Vendors</h2>

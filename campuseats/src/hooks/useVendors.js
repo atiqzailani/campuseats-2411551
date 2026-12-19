@@ -12,10 +12,12 @@ export function useVendors() {
     setError(null);
     const unsubscribe = subscribeToVendors(
       (data) => {
+        console.log("vendors:", data);
         setVendors(data);
         setLoading(false);
       },
       (err) => {
+        console.error("vendors error:", err);
         setError(err.message);
         setLoading(false);
       },
