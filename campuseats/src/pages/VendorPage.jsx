@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useAuth } from "../hooks/useAuth.js";
@@ -5,7 +6,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 
-const CATEGORIES = ["All", "Rice", "Drinks", "Noodles"];
+const CATEGORIES = ["All", "Rice", "Noodles", "Drinks", "Sides", "General"];
 
 export function VendorPage() {
   const { id } = useParams();
@@ -22,6 +23,15 @@ export function VendorPage() {
 
   // Week 6: Pass selectedCategory so Firestore runs where('category', '==', selectedCategory)
   const { vendor, menu, loading, error } = useVendor(id, selectedCategory);
+
+  const items = useMemo(() => {
+    if (!vendor) return [];
+    return menu.map((item) => ({
+      ...item,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+    }));
+  }, [menu, vendor]);
 
   if (loading) return <Loading />;
   if (error)
@@ -47,11 +57,6 @@ export function VendorPage() {
     }
   }
 
-  const items = menu.map((item) => ({
-    ...item,
-    vendorName: vendor.name,
-    vendorOwnerUid: vendor.ownerUid ?? null,
-  }));
   return (
     <section>
       <p>
